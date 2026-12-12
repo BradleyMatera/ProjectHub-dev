@@ -1,8 +1,9 @@
-name: Deploy ProjectHub Staging
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
@@ -11,27 +12,17 @@ permissions:
   id-token: write
 
 concurrency:
-  group: projecthub-staging-pages
+  group: pages
   cancel-in-progress: true
 
 jobs:
   deploy:
-    environment:
-      name: staging
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out staging artifact
-        uses: actions/checkout@v5
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload staging site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
-
-      - name: Deploy staging Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
